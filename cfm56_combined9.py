@@ -817,21 +817,28 @@ if mode.startswith("📂"):
                         # ===================== EXPORT =====================
                         st.markdown('<div class="section-label">Data Export</div>', unsafe_allow_html=True)
 
+                        import io as _io
+                        def _to_excel(dataframe):
+                            buf = _io.BytesIO()
+                            with pd.ExcelWriter(buf, engine="openpyxl") as writer:
+                                dataframe.to_excel(writer, index=False)
+                            return buf.getvalue()
+
                         exp1, exp2 = st.columns(2)
                         with exp1:
                             st.download_button(
-                                label="📥 Export Full Analysis (CSV)",
-                                data=df.to_csv(index=False),
-                                file_name=f"cfm56_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                                mime="text/csv",
+                                label="📥 Export Full Analysis (Excel)",
+                                data=_to_excel(df),
+                                file_name=f"cfm56_analysis_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx",
+                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                 use_container_width=True
                             )
                         with exp2:
                             st.download_button(
-                                label="📥 Export Anomalies Only (CSV)",
-                                data=anomalies.to_csv(index=False),
-                                file_name=f"cfm56_anomalies_{datetime.now().strftime('%Y%m%d_%H%M%S')}.csv",
-                                mime="text/csv",
+                                label="📥 Export Anomalies Only (Excel)",
+                                data=_to_excel(anomalies),
+                                file_name=f"cfm56_anomalies_{datetime.now().strftime('%Y%m%d_%H%M%S')}.xlsx",
+                                mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
                                 use_container_width=True
                             )
 
